@@ -18,47 +18,59 @@
     </nav>
   </header>
 
-  <main>
-    <section id="conversion-type">
-      <h2>Вибір типу конвертації</h2>
-      <button type="button">Валюта</button>
-      <button type="button">Довжина</button>
-      <button type="button">Вага</button>
-    </section>
+  <div class="page-wrapper">
+    <main>
+      <section id="conversion-type">
+        <h2>Вибір типу конвертації</h2>
+        <button type="button">Валюта</button>
+        <button type="button">Довжина</button>
+        <button type="button">Вага</button>
+      </section>
 
-    <section id="conversion-form">
-      <h2>Форма конвертації</h2>
-      <form>
-        <label for="amount">Значення:</label>
-        <input type="number" id="amount" placeholder="Введіть значення">
+      <section id="conversion-form">
+        <h2>Форма конвертації</h2>
+        <form>
+          <div class="field">
+            <label for="amount">Значення:</label>
+            <input type="number" id="amount" placeholder="Введіть значення">
+          </div>
 
-        <label for="unit-from">З:</label>
-        <select id="unit-from">
-          <option>USD</option>
-          <option>EUR</option>
-          <option>UAH</option>
-        </select>
+          <div class="form-row">
+            <div class="field">
+              <label for="unit-from">З:</label>
+              <select id="unit-from">
+                <option>USD</option>
+                <option>EUR</option>
+                <option>UAH</option>
+              </select>
+            </div>
 
-        <label for="unit-to">До:</label>
-        <select id="unit-to">
-          <option>UAH</option>
-          <option>USD</option>
-          <option>EUR</option>
-        </select>
+            <button type="button" class="swap-btn" aria-label="Поміняти місцями">⇄</button>
 
-        <button type="submit">Конвертувати</button>
+            <div class="field">
+              <label for="unit-to">До:</label>
+              <select id="unit-to">
+                <option>UAH</option>
+                <option>USD</option>
+                <option>EUR</option>
+              </select>
+            </div>
+          </div>
 
-        <div id="result">
-          <p>Тут відображатиметься результат конвертації.</p>
-        </div>
-      </form>
-    </section>
-  </main>
+          <button type="submit">Конвертувати</button>
 
-  <aside id="about">
-    <h2>Корисна інформація</h2>
-    <p>Курси валют є орієнтовними та можуть відрізнятися від офіційних.</p>
-  </aside>
+          <div id="result">
+            <p>Тут відображатиметься результат конвертації.</p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <aside id="about">
+      <h2>Корисна інформація</h2>
+      <p>Курси валют є орієнтовними та можуть відрізнятися від офіційних.</p>
+    </aside>
+  </div>
 
   <footer>
     <p>&copy; 2026 Конвертер валют і одиниць. Навчальний проєкт.</p>
