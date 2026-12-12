@@ -231,6 +231,36 @@ button[type="submit"]:hover,
   font-size: 1.1rem;
 }
 
+/* Список поточних курсів валют */
+#rates-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#rates-list li {
+  background: #f8f9fa;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  color: #212529;
+}
+
+#rates-list li.big-rate {
+  background: #eaf2e8;
+  border-color: #1e8449;
+  font-weight: 600;
+}
+
+#rates-count {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #495057;
+}
+
 /* Бічна панель — mobile: під main, на всю ширину */
 aside {
   max-width: 700px;
