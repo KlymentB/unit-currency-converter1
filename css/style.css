@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 /* Базовий reset */
 *,
 *::before,
@@ -8,11 +10,11 @@
 }
 
 body {
-  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
   font-size: 1rem;
   line-height: 1.6;
-  color: #333;
-  background-color: #f4f4f4;
+  color: #212529;
+  background-color: #f8f9fa;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -23,12 +25,36 @@ img {
   height: auto;
 }
 
+/* Типографічна шкала */
+h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+p {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
 /* Шапка — mobile-first: елементи у стовпчик */
 header {
-  background-color: #2c3e50;
-  color: #fff;
+  background-color: #1a5276;
+  color: #ffffff;
   padding: 20px 30px;
-  border-bottom: 3px solid #2980b9;
+  border-bottom: 3px solid #1e8449;
   display: flex;
   flex-wrap: wrap;
   flex-direction: column;
@@ -37,7 +63,6 @@ header {
 }
 
 header h1 {
-  font-size: 1.8rem;
   margin-bottom: 10px;
 }
 
@@ -49,14 +74,14 @@ header nav ul {
 }
 
 header nav a {
-  color: #ecf0f1;
+  color: #e9ecef;
   text-decoration: none;
   font-size: 0.95rem;
   transition: color 0.3s;
 }
 
 header nav a:hover {
-  color: #3498db;
+  color: #1e8449;
 }
 
 /* Обгортка main + aside */
@@ -72,16 +97,15 @@ main {
 }
 
 section {
-  background: #fff;
-  padding: 25px;
+  background: #ffffff;
+  padding: 28px;
   margin-bottom: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 section h2 {
-  font-size: 1.4rem;
-  color: #2c3e50;
+  color: #1a5276;
   margin-bottom: 15px;
 }
 
@@ -90,9 +114,9 @@ section#conversion-type button {
   padding: 10px 20px;
   margin-right: 10px;
   margin-bottom: 10px;
-  border: 2px solid #2980b9;
-  background: #fff;
-  color: #2980b9;
+  border: 2px solid #1a5276;
+  background: #ffffff;
+  color: #1a5276;
   border-radius: 6px;
   cursor: pointer;
   font-size: 1rem;
@@ -100,8 +124,8 @@ section#conversion-type button {
 }
 
 section#conversion-type button:hover {
-  background: #2980b9;
-  color: #fff;
+  background: #1a5276;
+  color: #ffffff;
 }
 
 /* Форма конвертації — mobile-first: усе в стовпчик */
@@ -109,13 +133,14 @@ form {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  max-width: 520px;
+  margin: 0 auto;
 }
 
 /* Окреме поле: підпис над контролом */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 /* Обгортка полів «З» та «До» — mobile: у стовпчик */
@@ -126,59 +151,75 @@ form {
 }
 
 label {
-  font-weight: 600;
-  color: #555;
-  font-size: 0.95rem;
+  font-weight: 500;
+  color: #495057;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
 }
 
-input[type="number"],
+/* Уніфікована висота полів і кнопок — чітка вимога */
+input,
+select,
+.swap-btn,
+button[type="submit"],
+.convert-btn {
+  height: 44px;
+  box-sizing: border-box;
+}
+
+input,
 select {
-  padding: 12px;
-  font-size: 1.1rem;
-  border: 1px solid #ccc;
+  border: 1.5px solid #ced4da;
+  color: #212529;
+  font-size: 1rem;
+  padding: 0 12px;
   border-radius: 6px;
   outline: none;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s;
   width: 100%;
+  background: #ffffff;
 }
 
-input[type="number"]:focus,
+input:focus,
 select:focus {
-  border-color: #2980b9;
-  box-shadow: 0 0 0 2px rgba(41, 128, 185, 0.2);
+  border-color: #1a5276;
+  box-shadow: 0 0 0 3px rgba(26, 82, 118, 0.15);
 }
 
-/* Кнопка обміну — mobile: звичайна кнопка */
+/* Кнопка обміну — mobile: прямокутна, акцентний синій */
 .swap-btn {
   align-self: center;
-  padding: 10px 18px;
-  border: 2px solid #2980b9;
-  background: #fff;
-  color: #2980b9;
+  padding: 0 18px;
+  border: none;
+  background: #1a5276;
+  color: #ffffff;
   border-radius: 6px;
   cursor: pointer;
   font-size: 1.2rem;
-  transition: all 0.3s;
+  transition: background 0.3s;
 }
 
 .swap-btn:hover {
-  background: #2980b9;
-  color: #fff;
+  background: #154360;
 }
 
-button[type="submit"] {
-  padding: 12px 24px;
+/* Кнопка дії «Конвертувати» */
+button[type="submit"],
+.convert-btn {
+  padding: 0 24px;
   border-radius: 6px;
-  background-color: #2980b9;
-  color: #fff;
+  background: #1e8449;
+  color: #ffffff;
+  font-weight: 600;
   border: none;
-  font-size: 1.1rem;
+  font-size: 1rem;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: background 0.3s;
 }
 
-button[type="submit"]:hover {
-  background-color: #2471a3;
+button[type="submit"]:hover,
+.convert-btn:hover {
+  background: #196f3d;
 }
 
 #result {
@@ -186,7 +227,7 @@ button[type="submit"]:hover {
   padding: 15px;
   background: #eaf2f8;
   border-radius: 6px;
-  color: #2c3e50;
+  color: #1a5276;
   font-size: 1.1rem;
 }
 
@@ -195,26 +236,26 @@ aside {
   max-width: 700px;
   margin: 0 auto 20px;
   padding: 20px 25px;
-  background: #fef9e7;
-  border: 1px solid #f9e79f;
+  background: #eaf2e8;
+  border: 1px solid #c3dab8;
   border-radius: 8px;
 }
 
 aside h2 {
   font-size: 1.2rem;
-  color: #7d6608;
+  color: #2d5016;
   margin-bottom: 10px;
 }
 
 aside p {
-  color: #7d6608;
+  color: #2d5016;
   font-size: 0.95rem;
 }
 
 /* Підвал */
 footer {
-  background: #2c3e50;
-  color: #bdc3c7;
+  background: #1a5276;
+  color: #adb5bd;
   text-align: center;
   padding: 15px;
   font-size: 0.85rem;
@@ -243,13 +284,12 @@ footer p {
 
   .swap-btn {
     align-self: flex-end;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     padding: 0;
-    border: none;
     border-radius: 50%;
-    background: #2980b9;
-    color: #fff;
+    background: #1a5276;
+    color: #ffffff;
   }
 }
 
