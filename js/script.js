@@ -1,7 +1,7 @@
 // Перевірка підключення скрипта
 console.log('script.js підключено');
 
-// API Frankfurter — курси Європейського центробанку
+// API ExchangeRate — курси валют (підтримує UAH, без ключа, з CORS)
 const API_URL = 'https://open.er-api.com/v6/latest/USD';
 
 // Об'єкт курсів валют (базова валюта — USD)
@@ -12,6 +12,8 @@ const exchangeRates = {
   GBP: 0.79,
   PLN: 4.02
 };
+
+// === Демонстрація роботи з даними (Практикум 6, лише консоль) ===
 
 // Функція виведення всіх курсів у консоль через цикл for...of
 function displayRates(rates) {
@@ -51,7 +53,7 @@ function classifyConversion(amount, fromCurrency, toCurrency, rates) {
   return result;
 }
 
-// Виклик функцій із реальними даними
+// Виклик демо-функцій із реальними даними (вивід у консоль)
 displayRates(exchangeRates);
 
 console.log('\n--- Приклади конвертації ---');
@@ -64,212 +66,26 @@ console.log('\n--- Пряме використання стрілкової фу
 const result = convert(250, exchangeRates.UAH);
 console.log(`convert(250, ${exchangeRates.UAH}) = ${result.toFixed(2)} UAH`);
 
-// === DOM-маніпуляції (Практикум 7) ===
-
-// Вибір контейнера для списку курсів
-const listContainer = document.querySelector('#rates-list');
-
-// Програмне видалення статичного прикладу
-const staticExample = listContainer.querySelector('li');
-if (staticExample) {
-  staticExample.remove();
-  console.log('Статичний приклад видалено програмно');
-}
-
-// Функція рендеру списку валют у DOM
-function renderRates(rates) {
-  const threshold = 10;
-
-  for (const [currency, rate] of Object.entries(rates)) {
-    // Створення елемента li для кожної валюти
-    const li = document.createElement('li');
-
-    // Створення вкладених елементів
-    const nameSpan = document.createElement('span');
-    nameSpan.textContent = currency;
-    nameSpan.style.fontWeight = '600';
-
-    const rateSpan = document.createElement('span');
-    rateSpan.textContent = `: ${rate}`;
-
-    li.appendChild(nameSpan);
-    li.appendChild(rateSpan);
-
-    // Встановлення data-атрибута
-    li.dataset.rate = rate;
-
-    // Умовний клас: big-rate, якщо курс перевищує поріг
-    if (rate > threshold) {
-      li.classList.add('big-rate');
-    }
-
-    // Додавання елемента у контейнер
-    listContainer.append(li);
-  }
-
-  // Оновлення підсумкового елемента
-  const ratesCount = document.querySelector('#rates-count');
-  const totalCurrencies = Object.keys(rates).length;
-  ratesCount.textContent = `Валют у списку: ${totalCurrencies}`;
-  console.log(`Відрендерено ${totalCurrencies} валют у DOM`);
-}
-
-// Виклик функції рендеру з реальними даними
-renderRates(exchangeRates);
-
-// === Обробка форм і подій (Практикум 8) ===
-// Ручний рендер форми конвертера замінено React-компонентом ConverterForm (практикум 10)
-// Vanilla-форму (#converter-form) залишено для порівняння підходів; обробники нижче досі активні.
-
-// Масив історії конвертацій
+// Масив історії конвертацій (дублюється в localStorage)
 const conversionHistory = [];
 
-// Отримання форми
-const form = document.querySelector('#converter-form');
-
-// Отримання поля суми
-const amountInput = document.querySelector('#amount');
-
-// Обробник input на полі суми — кастомна валідація додатної суми
-amountInput.addEventListener('input', (e) => {
-  if (Number(e.target.value) <= 0) {
-    e.target.setCustomValidity('Сума має бути додатною');
-  } else {
-    e.target.setCustomValidity('');
-  }
-});
-
-// Обробник submit — конвертує, додає запис в історію та показує результат
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const amount = Number(amountInput.value);
-  const fromCurrency = document.querySelector('#from-currency').value;
-  const toCurrency = document.querySelector('#to-currency').value;
-  const fromRate = exchangeRates[fromCurrency];
-  const toRate = exchangeRates[toCurrency];
-  const result = (amount / fromRate) * toRate;
-  const record = {
-    amount, from: fromCurrency, to: toCurrency,
-    result: result.toFixed(2),
-    date: new Date().toLocaleString('uk-UA')
-  };
-  // Зберегти в localStorage
-  conversionHistory.push(record);
-  saveToLocalStorage(conversionHistory);
-
-  // Зберегти в IndexedDB
-  const dbRecord = {
-    from: record.from,
-    to: record.to,
-    amount: record.amount,
-    result: record.result,
-    timestamp: Date.now()
-  };
-  addItem(dbRecord).then(() => {
-    return getAllItems();
-  }).then(items => {
-    items.sort((a, b) => b.timestamp - a.timestamp);
-    renderHistoryFromDB(items.slice(0, 10));
-  }).catch(e => console.error('Помилка збереження в IndexedDB:', e));
-
-  // Показати результат
-  document.querySelector('#conversion-result').textContent =
-    `${amount} ${fromCurrency} = ${result.toFixed(2)} ${toCurrency}`;
-  form.reset();
-  console.log('Конвертацію додано в історію:', record);
-});
-
-// Обробники change на select — миттєвий перерахунок без сабміту
-document.querySelector('#from-currency').addEventListener('change', autoConvert);
-document.querySelector('#to-currency').addEventListener('change', autoConvert);
-
-// Функція миттєвого перерахунку за поточними значеннями полів
-function autoConvert() {
-  const amount = Number(amountInput.value);
-  if (!amount || amount <= 0) return;
-  const from = document.querySelector('#from-currency').value;
-  const to = document.querySelector('#to-currency').value;
-  const result = (amount / exchangeRates[from]) * exchangeRates[to];
-  document.querySelector('#conversion-result').textContent =
-    `${amount} ${from} = ${result.toFixed(2)} ${to}`;
-}
-
-// Рендер історії (за принципом практикуму 7)
-function renderHistory() {
-  const historyList = document.querySelector('#history-list');
-  historyList.innerHTML = '';
-  for (const record of conversionHistory) {
-    const li = document.createElement('li');
-    li.textContent = `${record.date}: ${record.amount} ${record.from} = ${record.result} ${record.to}`;
-    li.dataset.amount = record.amount;
-    if (Number(record.result) > 10000) li.classList.add('big-rate');
-    historyList.append(li);
-  }
-  document.querySelector('#history-count').textContent =
-    `Записів: ${conversionHistory.length}`;
-}
-
-// === Сховище даних: localStorage та IndexedDB (Практикум 11) ===
-
-// Ініціалізація: міграція та завантаження даних з IndexedDB
-async function initHistory() {
-  try {
-    await migrateFromLocalStorage();
-    const items = await getAllItems();
-    // Сортування за timestamp, показ останніх 10
-    items.sort((a, b) => b.timestamp - a.timestamp);
-    const last10 = items.slice(0, 10);
-    renderHistoryFromDB(last10);
-    // Якщо записів немає — показати порожній графік
-    if (last10.length === 0) {
-      updateChartStatic([]);
-    }
-    console.log('Історію завантажено з IndexedDB:', items.length, 'записів');
-  } catch (e) {
-    console.error('IndexedDB недоступна:', e);
-    document.querySelector('#api-error').textContent = 'Сховище даних недоступне. Можливо, ви у приватному режимі.';
-    document.querySelector('#api-error').hidden = false;
-    // Fallback: завантажити з localStorage
-    const items = loadFromLocalStorage();
-    renderHistoryFromDB(items.slice(-10));
-  }
-}
-
-// Рендер історії з БД (останні 10 записів)
-function renderHistoryFromDB(items) {
-  const historyList = document.querySelector('#history-list');
-  if (!historyList) return;
-  historyList.innerHTML = '';
-  for (const record of items) {
-    const li = document.createElement('li');
-    const date = new Date(record.timestamp).toLocaleString('uk-UA');
-    li.textContent = `${date}: ${record.amount} ${record.from} = ${record.result} ${record.to}`;
-    li.dataset.amount = record.amount;
-    if (Number(record.result) > 10000) li.classList.add('big-rate');
-    historyList.append(li);
-  }
-  document.querySelector('#history-count').textContent = `Записів: ${items.length}`;
-
-  // Оновити Canvas-графік з реальними даними
-  const chartValues = items.map(r => parseFloat(r.result)).reverse();
-  startChartAnimation(chartValues);
-}
-
-// === Асинхронні запити до API (Практикум 9) ===
+// === Асинхронний запит курсів з API (Практикум 9) ===
 
 // Асинхронний запит курсів валют з ExchangeRate API
-// https://open.er-api.com/ (підтримує UAH, без ключа, з CORS)
+// https://open.er-api.com/ — адаптовано під SPA-розмітку view-функції viewConverter
 async function loadRates() {
   const loadingEl = document.querySelector('#loading-indicator');
   const errorEl = document.querySelector('#api-error');
   const refreshBtn = document.querySelector('#refresh-rates');
-  const ratesList = document.querySelector('#api-rates-list');
-  const infoEl = document.querySelector('#api-rates-info');
+  const ratesList = document.querySelector('#rates-list');
+
+  // Якщо розмітки конвертера немає на поточному маршруті — вийти
+  if (!ratesList) return;
 
   // Показати стан завантаження
-  loadingEl.hidden = false;
-  errorEl.hidden = true;
-  refreshBtn.disabled = true;
+  if (loadingEl) loadingEl.hidden = false;
+  if (errorEl) errorEl.hidden = true;
+  if (refreshBtn) refreshBtn.disabled = true;
 
   try {
     // Виконати fetch
@@ -277,9 +93,6 @@ async function loadRates() {
 
     // Перевірити HTTP-статус
     if (!response.ok) {
-      if (response.status === 422) {
-        throw new Error('Перевірте код валюти');
-      }
       throw new Error(`Помилка сервера: ${response.status}`);
     }
 
@@ -309,33 +122,101 @@ async function loadRates() {
     // Вивести дані в DOM (рендер за принципом практикуму 7)
     ratesList.innerHTML = '';
     for (const [currency, rate] of Object.entries(filteredRates)) {
-      const li = document.createElement('li');
-      li.textContent = `${currency}: ${rate}`;
-      li.dataset.rate = rate;
-      if (rate > 10) li.classList.add('big-rate');
-      ratesList.append(li);
+      const item = document.createElement('span');
+      item.className = 'rate-item';
+      item.textContent = `${currency}: ${rate}`;
+      item.dataset.rate = rate;
+      if (rate > 10) item.classList.add('big-rate');
+      ratesList.append(item);
     }
-    infoEl.textContent = `Базова валюта: ${data.base_code} | Оновлено: ${data.time_last_update_utc.split(' ').slice(0, 4).join(' ')}`;
-
   } catch (error) {
     // Обробити помилку — зрозуміле повідомлення для користувача
     console.error('Помилка завантаження курсів:', error);
-    errorEl.textContent = error.message === 'Failed to fetch'
-      ? 'Не вдалося з\'єднатися з сервером. Перевірте інтернет-з\'єднання.'
-      : error.message;
-    errorEl.hidden = false;
+    if (errorEl) {
+      errorEl.textContent = error.message === 'Failed to fetch'
+        ? 'Не вдалося з\'єднатися з сервером. Перевірте інтернет-з\'єднання.'
+        : error.message;
+      errorEl.hidden = false;
+    }
   } finally {
     // Вимкнути індикатор завантаження
-    loadingEl.hidden = true;
-    refreshBtn.disabled = false;
+    if (loadingEl) loadingEl.hidden = true;
+    if (refreshBtn) refreshBtn.disabled = false;
   }
 }
 
-// Обробник кнопки «Оновити курси»
-document.querySelector('#refresh-rates').addEventListener('click', loadRates);
+// === Ініціалізація сторінки конвертера (Практикум 13) ===
 
-// Завантажити курси при відкритті сторінки
-loadRates();
+// Ручний рендер форми перенесено у view-функцію viewConverter (router.js).
+// initConverterPage() навішує обробники на щойно відрендерену форму та завантажує курси.
+function initConverterPage() {
+  const form = document.querySelector('#converter-form');
+  if (!form) return;
 
-// Ініціалізувати історію зі сховища (міграція + завантаження з IndexedDB)
-initHistory();
+  const amountInput = document.querySelector('#amount');
+
+  // Обробник input — кастомна валідація додатної суми
+  amountInput.addEventListener('input', (e) => {
+    if (Number(e.target.value) <= 0) {
+      e.target.setCustomValidity('Сума має бути додатною');
+    } else {
+      e.target.setCustomValidity('');
+    }
+  });
+
+  // Обробник submit — конвертує, показує результат і зберігає в сховищах
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const amount = Number(amountInput.value);
+    const fromCurrency = document.querySelector('#fromCurrency').value;
+    const toCurrency = document.querySelector('#toCurrency').value;
+    const fromRate = exchangeRates[fromCurrency];
+    const toRate = exchangeRates[toCurrency];
+    const converted = (amount / fromRate) * toRate;
+
+    const record = {
+      amount,
+      from: fromCurrency,
+      to: toCurrency,
+      result: converted.toFixed(2),
+      date: new Date().toLocaleString('uk-UA')
+    };
+
+    // Показати результат
+    const resultDisplay = document.querySelector('#result-display');
+    document.querySelector('#conversion-result').textContent =
+      `${amount} ${fromCurrency} = ${converted.toFixed(2)} ${toCurrency}`;
+    if (resultDisplay) resultDisplay.hidden = false;
+
+    // Зберегти в localStorage
+    conversionHistory.push(record);
+    saveToLocalStorage(conversionHistory);
+
+    // Зберегти в IndexedDB
+    const dbRecord = {
+      from: record.from,
+      to: record.to,
+      amount: record.amount,
+      result: record.result,
+      timestamp: Date.now()
+    };
+    try {
+      await addItem(dbRecord);
+      console.log('Конвертацію збережено в IndexedDB:', dbRecord);
+    } catch (err) {
+      console.error('Помилка збереження в IndexedDB:', err);
+    }
+
+    form.reset();
+  });
+
+  // Завантажити курси з API
+  loadRates();
+
+  // Обробник кнопки «Оновити курси»
+  const refreshBtn = document.querySelector('#refresh-rates');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', loadRates);
+  }
+}

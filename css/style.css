@@ -390,6 +390,94 @@ footer p {
   margin-bottom: 5px;
 }
 
+/* === SPA-роутер (Практикум 13) === */
+
+/* Контейнер застосунку */
+#app .converter-section,
+#app .history-section,
+#app .detail-section,
+#app .not-found-section {
+  background: #ffffff;
+  padding: 28px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Групи полів форми */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+/* Список курсів із API (чипи) */
+#rates-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rate-item {
+  background: #f8f9fa;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 0.95rem;
+  color: #212529;
+}
+
+.rate-item.big-rate {
+  background: #eaf2e8;
+  border-color: #1e8449;
+  font-weight: 600;
+}
+
+/* Навігація SPA */
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+nav a.active {
+  color: #1e8449;
+  border-bottom: 2px solid #1e8449;
+}
+
+/* Деталі конвертації */
+.detail-table {
+  width: 100%;
+  max-width: 500px;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.detail-table th,
+.detail-table td {
+  padding: 0.75rem 1rem;
+  border: 1px solid #ddd;
+  text-align: left;
+}
+
+.detail-table th {
+  background: #f0f4f8;
+  color: #1a5276;
+  width: 40%;
+}
+
+/* 404 */
+.not-found-section {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.not-found-section h2 {
+  color: #c0392b;
+}
+
 /* === Планшет (min-width: 600px) === */
 @media (min-width: 600px) {
   header {
