@@ -2,7 +2,7 @@
 console.log('script.js підключено');
 
 // API Frankfurter — курси Європейського центробанку
-const API_URL = 'https://api.frankfurter.app/latest?from=USD&to=EUR,UAH,GBP,PLN';
+const API_URL = 'https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,PLN,JPY,CHF';
 
 // Об'єкт курсів валют (базова валюта — USD)
 const exchangeRates = {
@@ -221,6 +221,13 @@ async function loadRates() {
     // Розібрати JSON
     const data = await response.json();
     console.log('API відповідь:', data);
+
+    // Оновити exchangeRates даними з API (UAH не підтримується ECB — залишається статичним)
+    if (data.rates) {
+      for (const [currency, rate] of Object.entries(data.rates)) {
+        exchangeRates[currency] = rate;
+      }
+    }
 
     // Вивести дані в DOM (рендер за принципом практикуму 7)
     ratesList.innerHTML = '';
