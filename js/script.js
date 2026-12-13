@@ -220,6 +220,10 @@ async function initHistory() {
     items.sort((a, b) => b.timestamp - a.timestamp);
     const last10 = items.slice(0, 10);
     renderHistoryFromDB(last10);
+    // Якщо записів немає — показати порожній графік
+    if (last10.length === 0) {
+      updateChartStatic([]);
+    }
     console.log('Історію завантажено з IndexedDB:', items.length, 'записів');
   } catch (e) {
     console.error('IndexedDB недоступна:', e);
@@ -245,6 +249,10 @@ function renderHistoryFromDB(items) {
     historyList.append(li);
   }
   document.querySelector('#history-count').textContent = `Записів: ${items.length}`;
+
+  // Оновити Canvas-графік з реальними даними
+  const chartValues = items.map(r => parseFloat(r.result)).reverse();
+  startChartAnimation(chartValues);
 }
 
 // === Асинхронні запити до API (Практикум 9) ===
