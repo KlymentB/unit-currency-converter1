@@ -153,8 +153,25 @@ form.addEventListener('submit', (event) => {
     result: result.toFixed(2),
     date: new Date().toLocaleString('uk-UA')
   };
+  // Зберегти в localStorage
   conversionHistory.push(record);
-  renderHistory();
+  saveToLocalStorage(conversionHistory);
+
+  // Зберегти в IndexedDB
+  const dbRecord = {
+    from: record.from,
+    to: record.to,
+    amount: record.amount,
+    result: record.result,
+    timestamp: Date.now()
+  };
+  addItem(dbRecord).then(() => {
+    return getAllItems();
+  }).then(items => {
+    items.sort((a, b) => b.timestamp - a.timestamp);
+    renderHistoryFromDB(items.slice(0, 10));
+  }).catch(e => console.error('Помилка збереження в IndexedDB:', e));
+
   // Показати результат
   document.querySelector('#conversion-result').textContent =
     `${amount} ${fromCurrency} = ${result.toFixed(2)} ${toCurrency}`;
@@ -190,6 +207,44 @@ function renderHistory() {
   }
   document.querySelector('#history-count').textContent =
     `Записів: ${conversionHistory.length}`;
+}
+
+// === Сховище даних: localStorage та IndexedDB (Практикум 11) ===
+
+// Ініціалізація: міграція та завантаження даних з IndexedDB
+async function initHistory() {
+  try {
+    await migrateFromLocalStorage();
+    const items = await getAllItems();
+    // Сортування за timestamp, показ останніх 10
+    items.sort((a, b) => b.timestamp - a.timestamp);
+    const last10 = items.slice(0, 10);
+    renderHistoryFromDB(last10);
+    console.log('Історію завантажено з IndexedDB:', items.length, 'записів');
+  } catch (e) {
+    console.error('IndexedDB недоступна:', e);
+    document.querySelector('#api-error').textContent = 'Сховище даних недоступне. Можливо, ви у приватному режимі.';
+    document.querySelector('#api-error').hidden = false;
+    // Fallback: завантажити з localStorage
+    const items = loadFromLocalStorage();
+    renderHistoryFromDB(items.slice(-10));
+  }
+}
+
+// Рендер історії з БД (останні 10 записів)
+function renderHistoryFromDB(items) {
+  const historyList = document.querySelector('#history-list');
+  if (!historyList) return;
+  historyList.innerHTML = '';
+  for (const record of items) {
+    const li = document.createElement('li');
+    const date = new Date(record.timestamp).toLocaleString('uk-UA');
+    li.textContent = `${date}: ${record.amount} ${record.from} = ${record.result} ${record.to}`;
+    li.dataset.amount = record.amount;
+    if (Number(record.result) > 10000) li.classList.add('big-rate');
+    historyList.append(li);
+  }
+  document.querySelector('#history-count').textContent = `Записів: ${items.length}`;
 }
 
 // === Асинхронні запити до API (Практикум 9) ===
@@ -273,3 +328,6 @@ document.querySelector('#refresh-rates').addEventListener('click', loadRates);
 
 // Завантажити курси при відкритті сторінки
 loadRates();
+
+// Ініціалізувати історію зі сховища (міграція + завантаження з IndexedDB)
+initHistory();
