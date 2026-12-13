@@ -2,7 +2,7 @@
 console.log('script.js підключено');
 
 // API Frankfurter — курси Європейського центробанку
-const API_URL = 'https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,PLN,JPY,CHF';
+const API_URL = 'https://open.er-api.com/v6/latest/USD';
 
 // Об'єкт курсів валют (базова валюта — USD)
 const exchangeRates = {
@@ -192,8 +192,8 @@ function renderHistory() {
 
 // === Асинхронні запити до API (Практикум 9) ===
 
-// Асинхронний запит курсів валют з Frankfurter API
-// https://api.frankfurter.app/
+// Асинхронний запит курсів валют з ExchangeRate API
+// https://open.er-api.com/ (підтримує UAH, без ключа, з CORS)
 async function loadRates() {
   const loadingEl = document.querySelector('#loading-indicator');
   const errorEl = document.querySelector('#api-error');
@@ -222,24 +222,35 @@ async function loadRates() {
     const data = await response.json();
     console.log('API відповідь:', data);
 
-    // Оновити exchangeRates даними з API (UAH не підтримується ECB — залишається статичним)
-    if (data.rates) {
-      for (const [currency, rate] of Object.entries(data.rates)) {
-        exchangeRates[currency] = rate;
+    // Перевірити статус відповіді API (ExchangeRate API повертає result: 'success')
+    if (data.result !== 'success') {
+      throw new Error('API повернув помилку запиту курсів');
+    }
+
+    // Відфільтрувати лише потрібні валюти (+ базова)
+    const neededCurrencies = ['EUR', 'UAH', 'GBP', 'PLN'];
+    const filteredRates = { [data.base_code]: 1 };
+    for (const cur of neededCurrencies) {
+      if (data.rates[cur]) {
+        filteredRates[cur] = data.rates[cur];
       }
+    }
+
+    // Оновити exchangeRates даними з API
+    for (const [currency, rate] of Object.entries(filteredRates)) {
+      exchangeRates[currency] = rate;
     }
 
     // Вивести дані в DOM (рендер за принципом практикуму 7)
     ratesList.innerHTML = '';
-    const rates = { [data.base]: 1, ...data.rates };
-    for (const [currency, rate] of Object.entries(rates)) {
+    for (const [currency, rate] of Object.entries(filteredRates)) {
       const li = document.createElement('li');
       li.textContent = `${currency}: ${rate}`;
       li.dataset.rate = rate;
       if (rate > 10) li.classList.add('big-rate');
       ratesList.append(li);
     }
-    infoEl.textContent = `Базова валюта: ${data.base} | Дата: ${data.date} | Джерело: ECB`;
+    infoEl.textContent = `Базова валюта: ${data.base_code} | Оновлено: ${data.time_last_update_utc.split(' ').slice(0, 4).join(' ')}`;
 
   } catch (error) {
     // Обробити помилку — зрозуміле повідомлення для користувача
