@@ -118,6 +118,8 @@ function renderRates(rates) {
 renderRates(exchangeRates);
 
 // === Обробка форм і подій (Практикум 8) ===
+// Ручний рендер форми конвертера замінено React-компонентом ConverterForm (практикум 10)
+// Vanilla-форму (#converter-form) залишено для порівняння підходів; обробники нижче досі активні.
 
 // Масив історії конвертацій
 const conversionHistory = [];
