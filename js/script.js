@@ -1,6 +1,9 @@
 // Перевірка підключення скрипта
 console.log('script.js підключено');
 
+// API Frankfurter — курси Європейського центробанку
+const API_URL = 'https://api.frankfurter.app/latest?from=USD&to=EUR,UAH,GBP,PLN';
+
 // Об'єкт курсів валют (базова валюта — USD)
 const exchangeRates = {
   USD: 1,
@@ -186,3 +189,67 @@ function renderHistory() {
   document.querySelector('#history-count').textContent =
     `Записів: ${conversionHistory.length}`;
 }
+
+// === Асинхронні запити до API (Практикум 9) ===
+
+// Асинхронний запит курсів валют з Frankfurter API
+// https://api.frankfurter.app/
+async function loadRates() {
+  const loadingEl = document.querySelector('#loading-indicator');
+  const errorEl = document.querySelector('#api-error');
+  const refreshBtn = document.querySelector('#refresh-rates');
+  const ratesList = document.querySelector('#api-rates-list');
+  const infoEl = document.querySelector('#api-rates-info');
+
+  // Показати стан завантаження
+  loadingEl.hidden = false;
+  errorEl.hidden = true;
+  refreshBtn.disabled = true;
+
+  try {
+    // Виконати fetch
+    const response = await fetch(API_URL);
+
+    // Перевірити HTTP-статус
+    if (!response.ok) {
+      if (response.status === 422) {
+        throw new Error('Перевірте код валюти');
+      }
+      throw new Error(`Помилка сервера: ${response.status}`);
+    }
+
+    // Розібрати JSON
+    const data = await response.json();
+    console.log('API відповідь:', data);
+
+    // Вивести дані в DOM (рендер за принципом практикуму 7)
+    ratesList.innerHTML = '';
+    const rates = { [data.base]: 1, ...data.rates };
+    for (const [currency, rate] of Object.entries(rates)) {
+      const li = document.createElement('li');
+      li.textContent = `${currency}: ${rate}`;
+      li.dataset.rate = rate;
+      if (rate > 10) li.classList.add('big-rate');
+      ratesList.append(li);
+    }
+    infoEl.textContent = `Базова валюта: ${data.base} | Дата: ${data.date} | Джерело: ECB`;
+
+  } catch (error) {
+    // Обробити помилку — зрозуміле повідомлення для користувача
+    console.error('Помилка завантаження курсів:', error);
+    errorEl.textContent = error.message === 'Failed to fetch'
+      ? 'Не вдалося з\'єднатися з сервером. Перевірте інтернет-з\'єднання.'
+      : error.message;
+    errorEl.hidden = false;
+  } finally {
+    // Вимкнути індикатор завантаження
+    loadingEl.hidden = true;
+    refreshBtn.disabled = false;
+  }
+}
+
+// Обробник кнопки «Оновити курси»
+document.querySelector('#refresh-rates').addEventListener('click', loadRates);
+
+// Завантажити курси при відкритті сторінки
+loadRates();

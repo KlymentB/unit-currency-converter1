@@ -280,9 +280,68 @@ button[type="submit"]:hover,
   border-bottom: 1px solid #ced4da;
 }
 
+/* Стан завантаження та помилки API */
+.loading {
+  color: #1a5276;
+  font-style: italic;
+  padding: 0.5rem 0;
+}
+
 .error-message {
-  color: red;
-  font-size: 0.85rem;
+  color: #c0392b;
+  background: #fdecea;
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin: 0.5rem 0;
+}
+
+#refresh-rates {
+  background: #1a5276;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+
+#refresh-rates:hover {
+  background: #1e8449;
+}
+
+#refresh-rates:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Список курсів із API */
+#api-rates-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#api-rates-list li {
+  background: #f8f9fa;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  color: #212529;
+}
+
+#api-rates-list li.big-rate {
+  background: #eaf2e8;
+  border-color: #1e8449;
+  font-weight: 600;
+}
+
+#api-rates-info {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #495057;
 }
 
 /* Бічна панель — mobile: під main, на всю ширину */
