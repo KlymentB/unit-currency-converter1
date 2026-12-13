@@ -1,0 +1,12 @@
+{
+  "name": "unit-currency-converter-server",
+  "version": "1.0.0",
+  "description": "Express-сервер для застосунку unit-currency-converter (Практикум 14)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

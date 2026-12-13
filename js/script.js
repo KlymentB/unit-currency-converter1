@@ -4,6 +4,11 @@ console.log('script.js підключено');
 // API ExchangeRate — курси валют (підтримує UAH, без ключа, з CORS)
 const API_URL = 'https://open.er-api.com/v6/latest/USD';
 
+// URL локального Express-сервера (альтернатива зовнішньому API_URL, Практикум 14)
+const LOCAL_API_URL = '/api/rates';
+// Щоб використати локальний сервер — викликати loadLocalRates() замість loadRates()
+// у initConverterPage() і запустити: cd server && npm install && node server.js
+
 // Об'єкт курсів валют (базова валюта — USD)
 const exchangeRates = {
   USD: 1,
@@ -142,6 +147,45 @@ async function loadRates() {
     // Вимкнути індикатор завантаження
     if (loadingEl) loadingEl.hidden = true;
     if (refreshBtn) refreshBtn.disabled = false;
+  }
+}
+
+// === Локальний Express API (Практикум 14) ===
+
+// Завантаження курсів із локального сервера (/api/rates).
+// Адаптовано: exchangeRates — const (мутуємо властивості), рендер — у #rates-list.
+async function loadLocalRates() {
+  const ratesList = document.querySelector('#rates-list');
+  const errorEl = document.querySelector('#api-error');
+  try {
+    const response = await fetch(LOCAL_API_URL);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    console.log('Локальний API відповідь:', data);
+
+    // Оновити exchangeRates даними з локального сервера
+    for (const [currency, rate] of Object.entries(data.rates)) {
+      exchangeRates[currency] = rate;
+    }
+
+    // Рендер у #rates-list
+    if (ratesList) {
+      ratesList.innerHTML = '';
+      for (const [currency, rate] of Object.entries(data.rates)) {
+        const item = document.createElement('span');
+        item.className = 'rate-item';
+        item.textContent = `${currency}: ${rate}`;
+        item.dataset.rate = rate;
+        if (rate > 10) item.classList.add('big-rate');
+        ratesList.append(item);
+      }
+    }
+  } catch (error) {
+    console.error('Помилка локального API:', error);
+    if (errorEl) {
+      errorEl.textContent = 'Локальний сервер недоступний';
+      errorEl.hidden = false;
+    }
   }
 }
 
