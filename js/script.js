@@ -113,3 +113,76 @@ function renderRates(rates) {
 
 // Виклик функції рендеру з реальними даними
 renderRates(exchangeRates);
+
+// === Обробка форм і подій (Практикум 8) ===
+
+// Масив історії конвертацій
+const conversionHistory = [];
+
+// Отримання форми
+const form = document.querySelector('#converter-form');
+
+// Отримання поля суми
+const amountInput = document.querySelector('#amount');
+
+// Обробник input на полі суми — кастомна валідація додатної суми
+amountInput.addEventListener('input', (e) => {
+  if (Number(e.target.value) <= 0) {
+    e.target.setCustomValidity('Сума має бути додатною');
+  } else {
+    e.target.setCustomValidity('');
+  }
+});
+
+// Обробник submit — конвертує, додає запис в історію та показує результат
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const amount = Number(amountInput.value);
+  const fromCurrency = document.querySelector('#from-currency').value;
+  const toCurrency = document.querySelector('#to-currency').value;
+  const fromRate = exchangeRates[fromCurrency];
+  const toRate = exchangeRates[toCurrency];
+  const result = (amount / fromRate) * toRate;
+  const record = {
+    amount, from: fromCurrency, to: toCurrency,
+    result: result.toFixed(2),
+    date: new Date().toLocaleString('uk-UA')
+  };
+  conversionHistory.push(record);
+  renderHistory();
+  // Показати результат
+  document.querySelector('#conversion-result').textContent =
+    `${amount} ${fromCurrency} = ${result.toFixed(2)} ${toCurrency}`;
+  form.reset();
+  console.log('Конвертацію додано в історію:', record);
+});
+
+// Обробники change на select — миттєвий перерахунок без сабміту
+document.querySelector('#from-currency').addEventListener('change', autoConvert);
+document.querySelector('#to-currency').addEventListener('change', autoConvert);
+
+// Функція миттєвого перерахунку за поточними значеннями полів
+function autoConvert() {
+  const amount = Number(amountInput.value);
+  if (!amount || amount <= 0) return;
+  const from = document.querySelector('#from-currency').value;
+  const to = document.querySelector('#to-currency').value;
+  const result = (amount / exchangeRates[from]) * exchangeRates[to];
+  document.querySelector('#conversion-result').textContent =
+    `${amount} ${from} = ${result.toFixed(2)} ${to}`;
+}
+
+// Рендер історії (за принципом практикуму 7)
+function renderHistory() {
+  const historyList = document.querySelector('#history-list');
+  historyList.innerHTML = '';
+  for (const record of conversionHistory) {
+    const li = document.createElement('li');
+    li.textContent = `${record.date}: ${record.amount} ${record.from} = ${record.result} ${record.to}`;
+    li.dataset.amount = record.amount;
+    if (Number(record.result) > 10000) li.classList.add('big-rate');
+    historyList.append(li);
+  }
+  document.querySelector('#history-count').textContent =
+    `Записів: ${conversionHistory.length}`;
+}

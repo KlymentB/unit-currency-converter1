@@ -261,6 +261,30 @@ button[type="submit"]:hover,
   color: #495057;
 }
 
+/* Блок результату конвертації */
+.result-display {
+  background: #e8f5e9;
+  padding: 15px;
+  border-radius: 6px;
+  margin-top: 15px;
+}
+
+/* Історія конвертацій */
+#history-list {
+  list-style: none;
+  padding: 0;
+}
+
+#history-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #ced4da;
+}
+
+.error-message {
+  color: red;
+  font-size: 0.85rem;
+}
+
 /* Бічна панель — mobile: під main, на всю ширину */
 aside {
   max-width: 700px;
